@@ -1,0 +1,5 @@
+# ignore everything in this directory as inputs should be kept secret: https://adventofcode.com/2026/about#faq_copying
+*
+
+# except this file
+!.gitignore
