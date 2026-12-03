@@ -1,6 +1,7 @@
 use std::{fs::File, io::Read, path::Path, println};
 
 mod day01;
+mod day02;
 
 fn main() {
     println!("Hello, world!");
