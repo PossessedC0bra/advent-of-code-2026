@@ -4,6 +4,11 @@ pub(crate) fn part_1(input: &str) -> usize {
     input.lines().map(cost_to_print_bar_code).sum()
 }
 
+pub(crate) fn part_2(input: &str) -> usize {
+    let barcode = input.replace("\n", "");
+    cost_to_print_bar_code(&barcode)
+}
+
 fn parse_barcode(input: &str) -> HashMap<char, Vec<usize>> {
     input
         .chars()
@@ -110,5 +115,11 @@ o??v???y
     fn test_barcode_cost_6() {
         let input = "???";
         assert_eq!(part_1(input), 1);
+    }
+
+    #[test]
+    fn test_part_1() {
+        let input = include_str!("../input/day04.txt");
+        assert_eq!(part_2(input), 0);
     }
 }
