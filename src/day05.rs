@@ -1,4 +1,4 @@
-use std::{collections::HashSet, num::ParseIntError, str::FromStr, vec};
+use std::{cmp::min, collections::HashSet, num::ParseIntError, result, str::FromStr, vec};
 
 enum MicrowaveAction {
     Number(u8),
@@ -44,37 +44,51 @@ impl FromStr for MicrowaveAction {
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 struct FancyMicrowave {
-    number: u32,
+    number: u16,
 }
 
 impl FancyMicrowave {
+    const MAX: u16 = 9_999;
+
     fn new() -> Self {
         Self { number: 0 }
     }
 
-    fn value(&self) -> u32 {
+    fn value(&self) -> u16 {
         self.number
+    }
+
+    fn clamp(number: u16) -> u16 {
+        min(number, Self::MAX)
     }
 
     fn append_number(&self, number: u8) -> Self {
         Self {
             number: if self.number == 0 {
                 number.into()
+            } else if let Some(new_number) = self.number.checked_mul(10)
+                && let Some(result) = new_number.checked_add(number.into())
+            {
+                Self::clamp(result)
             } else {
-                self.number * 10 + u32::from(number)
+                self.number
             },
         }
     }
 
     fn multiply(&self, multipier: u8) -> Self {
         Self {
-            number: self.number * (u32::from(multipier)),
+            number: if let Some(new_number) = self.number.checked_mul(multipier.into()) {
+                Self::clamp(new_number)
+            } else {
+                self.number
+            },
         }
     }
 
     fn divide(&self, divisor: u8) -> Self {
         Self {
-            number: self.number / (u32::from(divisor)),
+            number: self.number / (u16::from(divisor)),
         }
     }
 
@@ -85,14 +99,17 @@ impl FancyMicrowave {
                 .to_string()
                 .chars()
                 .map(|c| c.to_digit(10).unwrap())
-                .map(|d| if d == (a.into()) { with.into() } else { d })
+                .map(|d| {
+                    let d: u16 = d as u16;
+                    if d == (a.into()) { with.into() } else { d }
+                })
                 .fold(0, |acc, d| acc * 10 + d),
         }
     }
 
     fn to_octal(&self) -> Self {
         Self {
-            number: format!("{:o}", self.number).parse().unwrap(),
+            number: Self::clamp(format!("{:o}", self.number).parse().unwrap()),
         }
     }
 
@@ -111,7 +128,7 @@ fn parse_input(input: &str) -> Vec<MicrowaveAction> {
         .collect()
 }
 
-fn part_1(input: &str) -> u32 {
+fn part_1(input: &str) -> u16 {
     let actions = parse_input(input);
 
     // algorithm:
@@ -143,6 +160,34 @@ fn part_1(input: &str) -> u32 {
     solutions.iter().map(|microwave| microwave.value()).sum()
 }
 
+fn part_2(input: &str) -> u32 {
+    let actions = parse_input(input);
+
+    let mut solutions = HashSet::new();
+    let mut working_set: Vec<FancyMicrowave> = vec![FancyMicrowave::new()];
+    while !working_set.is_empty() {
+        working_set = working_set
+            .iter()
+            .flat_map(|microwave| {
+                actions.iter().map(|action| match action {
+                    MicrowaveAction::Number(n) => microwave.append_number(*n),
+                    MicrowaveAction::MultiplyBy(m) => microwave.multiply(*m),
+                    MicrowaveAction::DivideBy(d) => microwave.divide(*d),
+                    MicrowaveAction::Replace(a, b) => microwave.replace(*a, *b),
+                    MicrowaveAction::ToOctal => microwave.to_octal(),
+                    MicrowaveAction::Backspace => microwave.backspace(),
+                })
+            })
+            .filter(|new_microwave| solutions.insert(new_microwave.clone()))
+            .collect();
+    }
+
+    solutions
+        .iter()
+        .map(|microwave| u32::from(microwave.value()))
+        .sum()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -153,5 +198,10 @@ mod tests {
     #[test]
     fn test_example_part_1() {
         assert_eq!(part_1(TEST_INPUT), 4268);
+    }
+
+    #[test]
+    fn test_example_part_2() {
+        assert_eq!(part_2(TEST_INPUT), 35_332_647);
     }
 }
