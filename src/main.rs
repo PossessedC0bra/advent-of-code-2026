@@ -1,3 +1,5 @@
+#![warn(clippy::pedantic)]
+
 use std::{fs::File, io::Read, path::Path, println};
 
 mod day01;
@@ -6,6 +8,7 @@ mod day03;
 mod day04;
 mod day05;
 mod day07;
+mod day08;
 
 fn main() {
     println!("Hello, world!");
@@ -21,7 +24,7 @@ fn main() {
 
             let result = day01::part_1(&input);
             println!("Day 01 => part_1\t\t{}", result);
-            
+
             let result = day01::part_2(&input);
             println!("Day 01 => part_2\t\t{}", result);
         }
