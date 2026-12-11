@@ -9,6 +9,7 @@ mod day04;
 mod day05;
 mod day07;
 mod day08;
+mod day11;
 
 fn main() {
     println!("Hello, world!");
